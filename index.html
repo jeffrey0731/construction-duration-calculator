@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>建筑安装工程工期定额计算器 · TY01-89-2016</title>
+<style>
+:root{
+  --bg:#f5f6f8; --card:#fff; --ink:#1e2430; --sub:#5b6472; --line:#dfe3e9;
+  --accent:#1f5fbf; --accent-soft:#eaf2ff; --ok:#217a4b; --warn:#b45309; --danger:#b42318;
+  --shadow:0 1px 3px rgba(16,24,40,.08),0 8px 24px rgba(16,24,40,.05);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+.wrap{max-width:1280px;margin:0 auto;padding:24px 20px 60px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;margin-bottom:18px}
+h1{font-size:22px;margin:0;font-weight:700;letter-spacing:.3px}
+.badge{font-size:12px;color:var(--accent);background:var(--accent-soft);border:1px solid #cfe0ff;padding:2px 9px;border-radius:20px}
+.src{color:var(--sub);font-size:12px;width:100%}
+.grid{display:grid;grid-template-columns:minmax(360px,0.85fr) minmax(420px,1.15fr);gap:18px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;box-shadow:var(--shadow)}
+.card h2{font-size:15px;margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--line);font-weight:700}
+fieldset{border:0;padding:0;margin:0 0 16px}
+legend{font-size:13px;font-weight:700;color:var(--accent);padding:0;margin-bottom:8px}
+label{display:block;font-size:12px;color:var(--sub);margin:10px 0 4px}
+select,input[type=number]{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);font-size:14px}
+select:focus,input:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+.radios{display:flex;gap:6px;flex-wrap:wrap}
+.radios label{margin:0;flex:1;min-width:88px;text-align:center;padding:7px 4px;border:1px solid var(--line);border-radius:6px;cursor:pointer;font-size:13px;color:var(--ink)}
+.radios input{display:none}
+.radios label.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700}
+.hint{font-size:12px;color:var(--sub);background:#f8f9fb;border-left:3px solid var(--accent);padding:8px 10px;margin:10px 0 0;border-radius:0 4px 4px 0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hide{display:none!important}
+button{width:100%;padding:11px;background:var(--accent);color:#fff;border:0;border-radius:6px;font-size:15px;font-weight:700;cursor:pointer;letter-spacing:.5px}
+button:hover{filter:brightness(1.07)}
+.tip{font-size:12px;color:var(--sub);margin-top:10px}
+.result-block{margin-bottom:16px}
+.result-block h3{font-size:13px;margin:0 0 8px;color:var(--sub);font-weight:700}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.kv:last-child{border-bottom:0}
+.kv b{font-variant-numeric:tabular-nums}
+.total{background:var(--accent-soft);border:1px solid #cfe0ff;border-radius:8px;padding:14px 16px;margin:14px 0}
+.total .big{font-size:30px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1.2}
+.total .cap{font-size:12px;color:var(--sub)}
+table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left}
+th{background:#f7f8fa;font-weight:600;color:var(--sub)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:4px;font-weight:700}
+.t-ok{background:#e7f6ed;color:var(--ok)}
+.t-warn{background:#fff4e5;color:var(--warn)}
+.t-danger{background:#feeceb;color:var(--danger)}
+.alert{border-radius:6px;padding:10px 12px;margin:10px 0;font-size:13px}
+.a-warn{background:#fff8ec;border:1px solid #f6dca8;color:#8a5a05}
+.a-danger{background:#fff1f0;border:1px solid #f5c2be;color:var(--danger)}
+.a-ok{background:#eef8f2;border:1px solid #bfe5cf;color:var(--ok)}
+details{margin-top:14px;font-size:12px;color:var(--sub)}
+summary{cursor:pointer;color:var(--accent)}
+details p{margin:8px 0}
+footer{margin-top:22px;font-size:12px;color:var(--sub);text-align:center;line-height:1.9}
+code{background:#f2f4f7;padding:1px 5px;border-radius:3px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>建筑安装工程工期定额计算器</h1>
+  <span class="badge">TY01-89-2016</span>
+  <div class="src">依据：建标〔2016〕161号《建筑安装工程工期定额》（2016-10-01施行）第一部分·民用建筑；压缩工期规则见 GB50500-2013 第9.11.1条、湘建价〔2020〕56号附录D第18条。</div>
+</header>
+
+<div class="grid">
+  <!-- 输入区 -->
+  <div class="card">
+    <h2>一、输入参数</h2>
+    <fieldset>
+      <legend>1. 地区类别</legend>
+      <div class="radios" id="zoneRadios">
+        <label data-v="0" class="on"><input type="radio" name="zone" value="0" checked>Ⅰ类（湖南）</label>
+        <label data-v="1"><input type="radio" name="zone" value="1">Ⅱ类</label>
+        <label data-v="2"><input type="radio" name="zone" value="2">Ⅲ类</label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>2. ±0.000 以下工程</legend>
+      <div class="radios" id="ugRadios">
+        <label data-v="none" class="on"><input type="radio" name="ug" value="none" checked>无地下室（含架空层）</label>
+        <label data-v="has"><input type="radio" name="ug" value="has">有地下室</label>
+        <label data-v="skip"><input type="radio" name="ug" value="skip">不计</label>
+      </div>
+      <div id="ugBox">
+        <div id="ugNone">
+          <label for="foundation">基础类型</label>
+          <select id="foundation">
+            <option value="strip">带形基础</option>
+            <option value="raft">筏板基础、满堂基础</option>
+            <option value="independent" selected>框架基础、独立柱基</option>
+          </select>
+          <label for="firstArea">首层建筑面积（m²）</label>
+          <input id="firstArea" type="number" min="0" step="0.01" value="2637.61">
+          <p class="tip">架空层不是地下室，按"无地下室工程"以首层建筑面积查表。</p>
+        </div>
+        <div id="ugHas" class="hide">
+          <label for="bLevel">地下室层数</label>
+          <select id="bLevel">
+            <option value="b1">1 层</option><option value="b2">2 层</option>
+            <option value="b3">3 层</option><option value="b4">4 层</option>
+            <option value="b5">5 层</option>
+          </select>
+          <label for="bArea">地下室建筑面积总和（m²）</label>
+          <input id="bArea" type="number" min="0" step="0.01" value="2637.61">
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>3. ±0.000 以上工程</legend>
+      <div class="row2">
+        <div>
+          <label for="use">工程用途</label>
+          <select id="use">
+            <option value="residential">居住建筑</option>
+            <option value="office">办公建筑</option>
+          </select>
+        </div>
+        <div>
+          <label for="structure">结构类型</label>
+          <select id="structure"></select>
+        </div>
+      </div>
+      <div class="row2">
+        <div>
+          <label for="floors">地上层数（层）</label>
+          <input id="floors" type="number" min="1" step="1" value="11">
+        </div>
+        <div>
+          <label for="upArea">地上建筑面积（m²）</label>
+          <input id="upArea" type="number" min="0" step="0.01" value="19955.69">
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>4. 调整系数</legend>
+      <label for="decor">装修标准（说明四）</label>
+      <select id="decor">
+        <option value="1">一般装修（定额基准）</option>
+        <option value="0.95">低于一般装修 ×0.95</option>
+        <option value="1.05">中级装修 ×1.05</option>
+        <option value="1.20">高级装修 ×1.20</option>
+      </select>
+      <label for="ratio">装配率（说明9，仅装配式生效）</label>
+      <select id="ratio">
+        <option value="1">50%（定额基准）</option>
+        <option value="1.05">40% ×1.05</option>
+        <option value="0.95">60% ×0.95</option>
+        <option value="0.90">70% ×0.90</option>
+      </select>
+      <label style="display:flex;align-items:center;gap:8px;margin-top:12px">
+        <input type="checkbox" id="composite" style="width:auto"> 钢-混凝土组合结构（说明10，×1.10）
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>5. 压缩工期校验（可选）</legend>
+      <label for="planDays">招标/合同计划工期（日历天）</label>
+      <input id="planDays" type="number" min="0" step="1" placeholder="留空则不校验">
+    </fieldset>
+
+    <button id="calcBtn">计算工期</button>
+    <p class="tip">数据为定额扫描件人工转录并逐页核对；仅含民用建筑常用表，其他用途建筑不在本版范围。</p>
+  </div>
+
+  <!-- 结果区 -->
+  <div class="card" id="result">
+    <h2>二、计算结果</h2>
+    <div id="output"><p class="tip">填写左侧参数后点击"计算工期"。</p></div>
+  </div>
+</div>
+
+<details>
+  <summary>计算口径与常见问题</summary>
+  <p><b>总工期</b> = ±0.000 以下工程工期 + ±0.000 以上工程工期。定额工期为日历天（含法定节假日）。</p>
+  <p><b>不含内容</b>：三通一平、打试验桩、地下障碍物处理、基础施工前的降水和基坑支护、竣工文件编制时间；地下工程工期亦不含桩基工程。这些需另行计取。</p>
+  <p><b>架空层</b>：不是地下室，按"无地下室工程"以基础类型 + 首层建筑面积查表（定额第一部分说明二、五之1）。</p>
+  <p><b>框架-剪力墙</b>：按剪力墙结构工期计算（总说明九）。<b>装配式</b>：定额按装配率50%编制，40%/60%/70% 分别乘 1.05/0.95/0.90。</p>
+  <p><b>临界工期</b>：GB50500-2013 第9.11.1条规定压缩天数不得超过定额工期的20%；湘建价〔2020〕56号附录D第18条规定压缩超20%须组织专家论证并承担质量安全责任。</p>
+</details>
+
+<footer>
+  定额原文：住建部《建筑安装工程工期定额》TY01-89-2016（建标〔2016〕161号）<br>
+  本工具仅供招标采购实务测算参考，正式工期以定额原文及项目所在地规定为准。
+</footer>
+</div>
+
+<script>
+/* 《建筑安装工程工期定额》TY01-89-2016 第一部分·民用建筑
+ * 数据来源：建标〔2016〕161号，2016-10-01 施行；湖南属Ⅰ类地区。
+ * 人工转录自定额扫描件，已逐页核对。仅含民用建筑 ±0.000 以下及居住/办公建筑 ±0.000 以上常用表。
+ * 结构: { code, label, rows: [{layers, area, d:[I,II,III]}] }
+ */
+
+const QUOTA_DATA = {
+  underground: {
+    name: "±0.000 以下工程",
+    groups: [
+      {
+        id: "noBasement",
+        name: "无地下室工程（架空层按本口径）",
+        note: "按基础类型与首层建筑面积查表；无地下室项目按首层建筑面积计算。",
+        tables: [
+          {
+            id: "strip", name: "带形基础",
+            rows: [
+              { area: "500以内", d: [30, 35, 40] },
+              { area: "1000以内", d: [36, 41, 46] },
+              { area: "2000以内", d: [42, 47, 52] },
+              { area: "3000以内", d: [49, 54, 59] },
+              { area: "4000以内", d: [64, 69, 74] },
+              { area: "5000以内", d: [71, 76, 81] },
+              { area: "10000以内", d: [90, 95, 100] },
+              { area: "10000以外", d: [105, 110, 115] }
+            ]
+          },
+          {
+            id: "raft", name: "筏板基础、满堂基础",
+            rows: [
+              { area: "500以内", d: [40, 45, 50] },
+              { area: "1000以内", d: [45, 50, 55] },
+              { area: "2000以内", d: [51, 56, 61] },
+              { area: "3000以内", d: [58, 63, 68] },
+              { area: "4000以内", d: [72, 77, 82] },
+              { area: "5000以内", d: [76, 81, 86] },
+              { area: "10000以内", d: [105, 110, 115] },
+              { area: "10000以外", d: [130, 135, 140] }
+            ]
+          },
+          {
+            id: "independent", name: "框架基础、独立柱基",
+            rows: [
+              { area: "500以内", d: [20, 25, 30] },
+              { area: "1000以内", d: [29, 34, 39] },
+              { area: "2000以内", d: [39, 44, 49] },
+              { area: "3000以内", d: [50, 55, 60] },
+              { area: "4000以内", d: [59, 64, 69] },
+              { area: "5000以内", d: [63, 68, 73] },
+              { area: "10000以内", d: [81, 86, 91] },
+              { area: "10000以外", d: [100, 105, 110] }
+            ]
+          }
+        ]
+      },
+      {
+        id: "basement",
+        name: "有地下室工程",
+        note: "按地下室层数与地下室建筑面积总和查表；按累计面积取档。",
+        tables: [
+          {
+            id: "b1", name: "地下室 1 层",
+            rows: [
+              { area: "1000以内", d: [80, 85, 90] },
+              { area: "3000以内", d: [105, 110, 115] },
+              { area: "5000以内", d: [115, 120, 125] },
+              { area: "7000以内", d: [125, 130, 135] },
+              { area: "10000以内", d: [150, 155, 160] },
+              { area: "10000以外", d: [170, 175, 180] }
+            ]
+          },
+          {
+            id: "b2", name: "地下室 2 层",
+            rows: [
+              { area: "2000以内", d: [120, 125, 130] },
+              { area: "4000以内", d: [135, 140, 145] },
+              { area: "6000以内", d: [155, 160, 165] },
+              { area: "8000以内", d: [170, 175, 180] },
+              { area: "10000以内", d: [185, 190, 195] },
+              { area: "15000以内", d: [210, 220, 230] },
+              { area: "20000以内", d: [235, 245, 255] },
+              { area: "20000以外", d: [260, 270, 280] }
+            ]
+          },
+          {
+            id: "b3", name: "地下室 3 层",
+            rows: [
+              { area: "3000以内", d: [165, 170, 180] },
+              { area: "5000以内", d: [180, 185, 195] },
+              { area: "7000以内", d: [195, 205, 220] },
+              { area: "10000以内", d: [215, 225, 240] },
+              { area: "15000以内", d: [240, 250, 265] },
+              { area: "20000以内", d: [265, 275, 295] },
+              { area: "25000以内", d: [290, 300, 320] },
+              { area: "30000以内", d: [315, 325, 350] },
+              { area: "30000以外", d: [340, 350, 375] }
+            ]
+          },
+          {
+            id: "b4", name: "地下室 4 层",
+            rows: [
+              { area: "10000以内", d: [255, 265, 280] },
+              { area: "15000以内", d: [280, 290, 305] },
+              { area: "20000以内", d: [305, 315, 335] },
+              { area: "25000以内", d: [330, 340, 360] },
+              { area: "30000以内", d: [355, 365, 390] },
+              { area: "35000以内", d: [380, 390, 415] },
+              { area: "40000以内", d: [405, 415, 445] },
+              { area: "40000以外", d: [430, 440, 470] }
+            ]
+          },
+          {
+            id: "b5", name: "地下室 5 层",
+            rows: [
+              { area: "10000以内", d: [285, 295, 310] },
+              { area: "15000以内", d: [310, 325, 350] },
+              { area: "20000以内", d: [340, 355, 380] },
+              { area: "25000以内", d: [365, 380, 410] },
+              { area: "30000以内", d: [390, 405, 435] },
+              { area: "40000以内", d: [415, 430, 465] },
+              { area: "50000以内", d: [440, 455, 490] },
+              { area: "50000以外", d: [470, 485, 520] }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+
+  aboveground: {
+    name: "±0.000 以上工程",
+    uses: [
+      {
+        id: "residential", name: "居住建筑",
+        structures: [
+          {
+            id: "brick", name: "砖混结构",
+            tables: [
+              { layers: "2以下", rows: [
+                { area: "500以内", d: [40, 50, 70] }, { area: "1000以内", d: [50, 60, 80] },
+                { area: "2000以内", d: [60, 70, 90] }, { area: "2000以外", d: [75, 85, 105] }
+              ]},
+              { layers: "3", rows: [
+                { area: "1000以内", d: [70, 80, 100] }, { area: "2000以内", d: [80, 90, 110] },
+                { area: "3000以内", d: [95, 105, 130] }, { area: "3000以外", d: [115, 125, 150] }
+              ]},
+              { layers: "4", rows: [
+                { area: "2000以内", d: [100, 110, 130] }, { area: "3000以内", d: [110, 120, 140] },
+                { area: "5000以内", d: [135, 145, 165] }, { area: "5000以外", d: [155, 165, 185] }
+              ]},
+              { layers: "5", rows: [
+                { area: "3000以内", d: [130, 140, 165] }, { area: "5000以内", d: [150, 160, 185] },
+                { area: "8000以内", d: [170, 180, 205] }, { area: "10000以内", d: [185, 195, 220] },
+                { area: "10000以外", d: [205, 215, 240] }
+              ]},
+              { layers: "6", rows: [
+                { area: "4000以内", d: [160, 170, 195] }, { area: "6000以内", d: [175, 185, 210] },
+                { area: "8000以内", d: [190, 200, 225] }, { area: "10000以内", d: [205, 215, 240] },
+                { area: "10000以外", d: [225, 235, 260] }
+              ]},
+              { layers: "7", rows: [
+                { area: "5000以内", d: [185, 195, 220] }, { area: "7000以内", d: [200, 215, 240] },
+                { area: "10000以内", d: [220, 235, 260] }, { area: "10000以外", d: [250, 265, 290] }
+              ]}
+            ]
+          },
+          {
+            id: "shear", name: "现浇剪力墙结构（含框架-剪力墙）",
+            tables: [
+              { layers: "3以下", rows: [
+                { area: "1000以内", d: [105, 120, 135] }, { area: "2000以内", d: [120, 135, 150] },
+                { area: "4000以内", d: [135, 150, 165] }, { area: "6000以内", d: [150, 165, 180] },
+                { area: "6000以外", d: [170, 185, 205] }
+              ]},
+              { layers: "6以下", rows: [
+                { area: "3000以内", d: [155, 170, 185] }, { area: "6000以内", d: [170, 185, 200] },
+                { area: "8000以内", d: [185, 200, 220] }, { area: "10000以内", d: [200, 215, 235] },
+                { area: "10000以外", d: [220, 235, 255] }
+              ]},
+              { layers: "8以下", rows: [
+                { area: "5000以内", d: [195, 210, 230] }, { area: "8000以内", d: [205, 220, 240] },
+                { area: "10000以内", d: [220, 235, 255] }, { area: "15000以内", d: [240, 255, 275] },
+                { area: "15000以外", d: [260, 275, 300] }
+              ]},
+              { layers: "10以下", rows: [
+                { area: "8000以内", d: [225, 240, 260] }, { area: "10000以内", d: [240, 255, 275] },
+                { area: "15000以内", d: [265, 280, 305] }, { area: "15000以外", d: [300, 315, 340] }
+              ]},
+              { layers: "12以下", rows: [
+                { area: "10000以内", d: [255, 275, 295] }, { area: "15000以内", d: [275, 295, 320] },
+                { area: "20000以内", d: [295, 315, 340] }, { area: "20000以外", d: [345, 365, 390] }
+              ]},
+              { layers: "16以下", rows: [
+                { area: "15000以内", d: [305, 325, 350] }, { area: "20000以内", d: [325, 345, 370] },
+                { area: "25000以内", d: [345, 365, 390] }, { area: "30000以内", d: [375, 395, 425] },
+                { area: "30000以外", d: [410, 430, 460] }
+              ]},
+              { layers: "20以下", rows: [
+                { area: "20000以内", d: [360, 380, 410] }, { area: "25000以内", d: [385, 405, 435] },
+                { area: "30000以内", d: [410, 430, 460] }, { area: "35000以内", d: [435, 455, 485] },
+                { area: "40000以内", d: [460, 480, 515] }, { area: "40000以外", d: [485, 505, 540] }
+              ]},
+              { layers: "30以下", rows: [
+                { area: "30000以内", d: [495, 515, 550] }, { area: "35000以内", d: [515, 535, 570] },
+                { area: "40000以内", d: [535, 555, 590] }, { area: "50000以内", d: [560, 580, 620] },
+                { area: "50000以外", d: [575, 600, 635] }
+              ]},
+              { layers: "40以下", rows: [
+                { area: "40000以内", d: [605, 625, 665] }, { area: "45000以内", d: [620, 640, 680] },
+                { area: "50000以内", d: [630, 650, 690] }, { area: "60000以内", d: [650, 670, 710] },
+                { area: "60000以外", d: [665, 685, 725] }
+              ]}
+            ]
+          },
+          {
+            id: "frame", name: "现浇框架结构",
+            tables: [
+              { layers: "3以下", rows: [
+                { area: "1000以内", d: [140, 155, 170] }, { area: "2000以内", d: [150, 165, 180] },
+                { area: "4000以内", d: [165, 180, 195] }, { area: "6000以内", d: [185, 200, 215] },
+                { area: "6000以外", d: [205, 220, 240] }
+              ]},
+              { layers: "6以下", rows: [
+                { area: "3000以内", d: [190, 205, 225] }, { area: "6000以内", d: [215, 230, 250] },
+                { area: "8000以内", d: [235, 250, 270] }, { area: "10000以内", d: [250, 265, 285] },
+                { area: "10000以外", d: [285, 300, 325] }
+              ]},
+              { layers: "8以下", rows: [
+                { area: "5000以内", d: [235, 250, 275] }, { area: "8000以内", d: [255, 270, 295] },
+                { area: "10000以内", d: [270, 285, 315] }, { area: "15000以内", d: [290, 305, 335] },
+                { area: "15000以外", d: [320, 335, 365] }
+              ]},
+              { layers: "10以下", rows: [
+                { area: "8000以内", d: [275, 290, 320] }, { area: "10000以内", d: [290, 305, 335] },
+                { area: "15000以内", d: [310, 325, 355] }, { area: "15000以外", d: [365, 380, 410] }
+              ]},
+              { layers: "12以下", rows: [
+                { area: "10000以内", d: [310, 325, 360] }, { area: "15000以内", d: [330, 345, 380] },
+                { area: "20000以内", d: [345, 365, 395] }, { area: "20000以外", d: [370, 390, 420] }
+              ]},
+              { layers: "16以下", rows: [
+                { area: "15000以内", d: [375, 395, 430] }, { area: "20000以内", d: [390, 410, 445] },
+                { area: "25000以内", d: [410, 430, 465] }, { area: "30000以内", d: [430, 450, 485] },
+                { area: "30000以外", d: [455, 475, 510] }
+              ]},
+              { layers: "20以下", rows: [
+                { area: "20000以内", d: [430, 450, 490] }, { area: "25000以内", d: [450, 470, 510] },
+                { area: "30000以内", d: [475, 495, 535] }, { area: "40000以内", d: [515, 535, 575] },
+                { area: "40000以外", d: [540, 560, 600] }
+              ]},
+              { layers: "30以下", rows: [
+                { area: "30000以内", d: [550, 575, 615] }, { area: "35000以内", d: [565, 590, 630] },
+                { area: "40000以内", d: [580, 605, 645] }, { area: "50000以内", d: [620, 645, 685] },
+                { area: "50000以外", d: [650, 675, 715] }
+              ]}
+            ]
+          },
+          {
+            id: "prefabricated", name: "装配式混凝土结构",
+            tables: [
+              { layers: "3以下", rows: [
+                { area: "1000以内", d: [95, 110, 125] }, { area: "2000以内", d: [110, 125, 140] },
+                { area: "4000以内", d: [125, 140, 155] }, { area: "6000以内", d: [140, 155, 170] },
+                { area: "6000以外", d: [155, 170, 185] }
+              ]},
+              { layers: "6以下", rows: [
+                { area: "3000以内", d: [145, 155, 175] }, { area: "5000以内", d: [155, 170, 190] },
+                { area: "8000以内", d: [170, 185, 205] }, { area: "10000以内", d: [185, 200, 220] },
+                { area: "10000以外", d: [205, 215, 240] }
+              ]},
+              { layers: "8以下", rows: [
+                { area: "5000以内", d: [180, 195, 215] }, { area: "8000以内", d: [190, 205, 225] },
+                { area: "10000以内", d: [205, 215, 240] }, { area: "15000以内", d: [220, 235, 260] },
+                { area: "15000以外", d: [240, 255, 280] }
+              ]},
+              { layers: "10以下", rows: [
+                { area: "8000以内", d: [210, 220, 250] }, { area: "10000以内", d: [220, 235, 260] },
+                { area: "15000以内", d: [240, 255, 280] }, { area: "15000以外", d: [285, 300, 330] }
+              ]},
+              { layers: "12以下", rows: [
+                { area: "10000以内", d: [235, 255, 280] }, { area: "15000以内", d: [255, 275, 305] },
+                { area: "20000以内", d: [275, 295, 325] }, { area: "20000以外", d: [320, 340, 370] }
+              ]},
+              { layers: "16以下", rows: [
+                { area: "15000以内", d: [280, 300, 330] }, { area: "20000以内", d: [300, 320, 350] },
+                { area: "25000以内", d: [320, 340, 370] }, { area: "30000以内", d: [345, 365, 400] },
+                { area: "30000以外", d: [380, 400, 430] }
+              ]},
+              { layers: "20以下", rows: [
+                { area: "20000以内", d: [335, 350, 385] }, { area: "25000以内", d: [355, 375, 405] },
+                { area: "30000以内", d: [380, 400, 430] }, { area: "35000以内", d: [405, 425, 460] },
+                { area: "40000以内", d: [435, 455, 490] }, { area: "40000以外", d: [455, 475, 510] }
+              ]},
+              { layers: "30以下", rows: [
+                { area: "30000以内", d: [455, 470, 505] }, { area: "35000以内", d: [475, 495, 525] },
+                { area: "40000以内", d: [495, 515, 550] }, { area: "50000以内", d: [520, 535, 575] },
+                { area: "50000以外", d: [530, 555, 590] }
+              ]}
+            ]
+          }
+        ]
+      },
+      {
+        id: "office", name: "办公建筑",
+        structures: [
+          {
+            id: "brick", name: "砖混结构",
+            tables: [
+              { layers: "3以下", rows: [
+                { area: "1000以内", d: [90, 95, 110] }, { area: "2000以内", d: [100, 105, 120] },
+                { area: "3000以内", d: [110, 115, 130] }, { area: "3000以外", d: [125, 130, 145] }
+              ]},
+              { layers: "4", rows: [
+                { area: "2000以内", d: [115, 120, 135] }, { area: "3000以内", d: [125, 130, 145] },
+                { area: "4000以内", d: [135, 140, 155] }, { area: "4000以外", d: [150, 155, 170] }
+              ]},
+              { layers: "5", rows: [
+                { area: "3000以内", d: [135, 145, 165] }, { area: "4000以内", d: [145, 155, 175] },
+                { area: "5000以内", d: [155, 165, 185] }, { area: "6000以内", d: [170, 180, 200] },
+                { area: "6000以外", d: [190, 200, 220] }
+              ]},
+              { layers: "6", rows: [
+                { area: "4000以内", d: [155, 165, 185] }, { area: "5000以内", d: [170, 180, 200] },
+                { area: "6000以内", d: [185, 195, 215] }, { area: "7000以内", d: [200, 210, 230] },
+                { area: "7000以外", d: [220, 230, 250] }
+              ]}
+            ]
+          },
+          {
+            id: "shear", name: "现浇剪力墙结构（含框架-剪力墙）",
+            tables: [
+              { layers: "6以下", rows: [
+                { area: "3000以内", d: [175, 185, 205] }, { area: "6000以内", d: [200, 210, 230] },
+                { area: "9000以内", d: [220, 230, 250] }, { area: "9000以外", d: [245, 255, 275] }
+              ]},
+              { layers: "8以下", rows: [
+                { area: "6000以内", d: [225, 235, 255] }, { area: "8000以内", d: [235, 245, 265] },
+                { area: "10000以内", d: [245, 255, 275] }, { area: "12000以内", d: [255, 265, 285] },
+                { area: "12000以外", d: [275, 285, 305] }
+              ]},
+              { layers: "10以下", rows: [
+                { area: "8000以内", d: [255, 270, 290] }, { area: "10000以内", d: [270, 285, 305] },
+                { area: "15000以内", d: [290, 305, 325] }, { area: "20000以内", d: [310, 325, 345] },
+                { area: "20000以外", d: [330, 345, 365] }
+              ]},
+              { layers: "12以下", rows: [
+                { area: "10000以内", d: [290, 310, 330] }, { area: "15000以内", d: [310, 330, 350] },
+                { area: "20000以内", d: [330, 350, 370] }, { area: "25000以内", d: [350, 370, 390] },
+                { area: "25000以外", d: [370, 390, 410] }
+              ]},
+              { layers: "16以下", rows: [
+                { area: "15000以内", d: [360, 385, 405] }, { area: "20000以内", d: [380, 405, 425] },
+                { area: "25000以内", d: [400, 425, 445] }, { area: "30000以内", d: [420, 445, 465] },
+                { area: "30000以外", d: [445, 470, 490] }
+              ]},
+              { layers: "20以下", rows: [
+                { area: "20000以内", d: [430, 455, 480] }, { area: "25000以内", d: [450, 475, 500] },
+                { area: "30000以内", d: [470, 495, 520] }, { area: "35000以内", d: [490, 515, 540] },
+                { area: "35000以外", d: [515, 540, 565] }
+              ]},
+              { layers: "30以下", rows: [
+                { area: "30000以内", d: [575, 605, 635] }, { area: "35000以内", d: [605, 630, 660] },
+                { area: "40000以内", d: [625, 655, 685] }, { area: "45000以内", d: [650, 680, 710] },
+                { area: "45000以外", d: [675, 705, 735] }
+              ]},
+              { layers: "40以下", rows: [
+                { area: "40000以内", d: [745, 780, 815] }, { area: "45000以内", d: [770, 805, 840] },
+                { area: "50000以内", d: [795, 830, 865] }, { area: "55000以内", d: [820, 855, 890] },
+                { area: "55000以外", d: [845, 880, 915] }
+              ]}
+            ]
+          },
+          {
+            id: "frame", name: "现浇框架结构",
+            tables: [
+              { layers: "3以下", rows: [
+                { area: "1000以内", d: [175, 185, 200] }, { area: "3000以内", d: [190, 200, 215] },
+                { area: "5000以内", d: [205, 215, 230] }, { area: "5000以外", d: [225, 235, 250] }
+              ]},
+              { layers: "6以下", rows: [
+                { area: "3000以内", d: [220, 230, 245] }, { area: "6000以内", d: [240, 250, 265] },
+                { area: "9000以内", d: [255, 265, 280] }, { area: "9000以外", d: [280, 290, 305] }
+              ]},
+              { layers: "8以下", rows: [
+                { area: "6000以内", d: [260, 270, 290] }, { area: "8000以内", d: [275, 285, 305] },
+                { area: "10000以内", d: [290, 300, 320] }, { area: "12000以内", d: [305, 315, 335] },
+                { area: "12000以外", d: [330, 340, 360] }
+              ]},
+              { layers: "10以下", rows: [
+                { area: "8000以内", d: [295, 310, 330] }, { area: "10000以内", d: [310, 325, 345] },
+                { area: "15000以内", d: [335, 350, 370] }, { area: "20000以内", d: [360, 375, 395] },
+                { area: "20000以外", d: [380, 395, 415] }
+              ]},
+              { layers: "12以下", rows: [
+                { area: "10000以内", d: [335, 350, 370] }, { area: "15000以内", d: [360, 375, 395] },
+                { area: "20000以内", d: [380, 395, 415] }, { area: "25000以内", d: [400, 415, 435] },
+                { area: "25000以外", d: [430, 445, 465] }
+              ]},
+              { layers: "16以下", rows: [
+                { area: "15000以内", d: [405, 425, 450] }, { area: "20000以内", d: [430, 450, 475] },
+                { area: "25000以内", d: [455, 475, 500] }, { area: "30000以内", d: [480, 500, 525] },
+                { area: "30000以外", d: [510, 530, 555] }
+              ]},
+              { layers: "20以下", rows: [
+                { area: "20000以内", d: [485, 510, 540] }, { area: "25000以内", d: [510, 535, 565] },
+                { area: "30000以内", d: [535, 560, 590] }, { area: "35000以内", d: [560, 585, 615] },
+                { area: "35000以外", d: [590, 615, 645] }
+              ]},
+              { layers: "30以下", rows: [
+                { area: "30000以内", d: [640, 675, 710] }, { area: "35000以内", d: [665, 700, 735] },
+                { area: "40000以内", d: [690, 725, 760] }, { area: "45000以内", d: [715, 750, 785] },
+                { area: "45000以外", d: [740, 775, 810] }
+              ]}
+            ]
+          },
+          {
+            id: "prefabricated", name: "装配式混凝土结构",
+            tables: [
+              { layers: "6以下", rows: [
+                { area: "3000以内", d: [160, 170, 185] }, { area: "6000以内", d: [175, 185, 200] },
+                { area: "9000以内", d: [190, 200, 215] }, { area: "9000以外", d: [205, 215, 230] }
+              ]},
+              { layers: "8以下", rows: [
+                { area: "6000以内", d: [200, 205, 225] }, { area: "8000以内", d: [215, 225, 240] },
+                { area: "10000以内", d: [230, 240, 255] }, { area: "12000以内", d: [245, 255, 270] },
+                { area: "12000以外", d: [260, 270, 285] }
+              ]},
+              { layers: "10以下", rows: [
+                { area: "8000以内", d: [235, 245, 260] }, { area: "10000以内", d: [250, 260, 275] },
+                { area: "15000以内", d: [270, 280, 290] }, { area: "20000以内", d: [285, 295, 310] },
+                { area: "20000以外", d: [305, 315, 330] }
+              ]},
+              { layers: "12以下", rows: [
+                { area: "10000以内", d: [270, 280, 300] }, { area: "15000以内", d: [285, 300, 320] },
+                { area: "20000以内", d: [305, 320, 340] }, { area: "25000以内", d: [325, 340, 355] },
+                { area: "25000以外", d: [340, 355, 375] }
+              ]},
+              { layers: "16以下", rows: [
+                { area: "15000以内", d: [335, 350, 365] }, { area: "20000以内", d: [350, 365, 385] },
+                { area: "25000以内", d: [370, 385, 400] }, { area: "30000以内", d: [390, 405, 420] },
+                { area: "30000以外", d: [410, 425, 445] }
+              ]},
+              { layers: "20以下", rows: [
+                { area: "20000以内", d: [400, 415, 435] }, { area: "25000以内", d: [415, 430, 455] },
+                { area: "30000以内", d: [435, 450, 470] }, { area: "35000以内", d: [455, 470, 490] },
+                { area: "35000以外", d: [475, 490, 515] }
+              ]},
+              { layers: "30以下", rows: [
+                { area: "30000以内", d: [535, 560, 585] }, { area: "35000以内", d: [560, 580, 610] },
+                { area: "40000以内", d: [580, 605, 635] }, { area: "45000以内", d: [605, 630, 655] },
+                { area: "45000以外", d: [630, 650, 680] }
+              ]}
+            ]
+          }
+        ]
+      }
+    ]
+  }
+};
+
+
+(function(){
+  const zoneRadios=document.getElementById('zoneRadios');
+  const ugRadios=document.getElementById('ugRadios');
+  const structureSel=document.getElementById('structure');
+  const useSel=document.getElementById('use');
+  let zone=0, ug='none';
+
+  function bindRadios(box, cb, key){
+    box.addEventListener('click', e=>{
+      const lab=e.target.closest('label'); if(!lab) return;
+      box.querySelectorAll('label').forEach(l=>l.classList.remove('on'));
+      lab.classList.add('on'); cb(lab.dataset.v);
+    });
+  }
+  bindRadios(zoneRadios, v=>{zone=+v}, 'zone');
+  bindRadios(ugRadios, v=>{
+    ug=v;
+    document.getElementById('ugBox').classList.toggle('hide', v==='skip');
+    document.getElementById('ugNone').classList.toggle('hide', v!=='none');
+    document.getElementById('ugHas').classList.toggle('hide', v!=='has');
+  });
+
+  function fillStructure(){
+    const u=QUOTA_DATA.aboveground.uses.find(x=>x.id===useSel.value);
+    structureSel.innerHTML=u.structures.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+    const preferred=u.id==='residential'?'shear':'frame';
+    structureSel.value=preferred;
+  }
+  useSel.addEventListener('change', fillStructure); fillStructure();
+
+  const parseNum=s=>{const m=String(s).match(/[\d.]+/);return m?parseFloat(m[0]):Infinity};
+  const isOutside=s=>String(s).includes('以外');
+  function pickArea(rows, area){
+    for(const r of rows){ if(isOutside(r.area)) return r; if(area<=parseNum(r.area)) return r; }
+    return rows[rows.length-1];
+  }
+  function pickLayer(tables, floors){
+    for(const t of tables){ if(parseNum(t.layers)>=floors) return t; }
+    return tables[tables.length-1];
+  }
+  const fmt=n=>Number(n).toLocaleString('zh-CN',{maximumFractionDigits:2});
+  const kv=(k,v,extra='')=>`<div class="kv"><span>${k}</span><b ${extra}>${v}</b></div>`;
+
+  function calc(){
+    const out=document.getElementById('output');
+    const upArea=parseFloat(document.getElementById('upArea').value);
+    const floors=parseInt(document.getElementById('floors').value);
+    const decor=parseFloat(document.getElementById('decor').value);
+    const ratio=parseFloat(document.getElementById('ratio').value);
+    const composite=document.getElementById('composite').checked;
+    let html='', warnings=[];
+
+    // 地下
+    let ugDays=0, ugInfo='不计';
+    if(ug==='none'){
+      const a=parseFloat(document.getElementById('firstArea').value);
+      const t=QUOTA_DATA.underground.groups[0].tables.find(x=>x.id===document.getElementById('foundation').value);
+      const hit=pickArea(t.rows,a);
+      ugDays=hit.d[zone];
+      ugInfo=`无地下室 · ${t.name} · 首层 ${fmt(a)} m² → <b>${hit.area}</b> 档`;
+    } else if(ug==='has'){
+      const a=parseFloat(document.getElementById('bArea').value);
+      const id=document.getElementById('bLevel').value;
+      const t=QUOTA_DATA.underground.groups[1].tables.find(x=>x.id===id);
+      const hit=pickArea(t.rows,a);
+      ugDays=hit.d[zone];
+      ugInfo=`${t.name} · 面积 ${fmt(a)} m² → <b>${hit.area}</b> 档`;
+    }
+
+    // 地上
+    const u=QUOTA_DATA.aboveground.uses.find(x=>x.id===useSel.value);
+    const s=u.structures.find(x=>x.id===structureSel.value);
+    const t=pickLayer(s.tables, floors);
+    const hit=pickArea(t.rows, upArea);
+    let upDays=hit.d[zone];
+    if(s.id==='prefabricated') upDays*=ratio;
+    upDays*=decor;
+    if(composite) upDays*=1.10;
+    const upInfo=`${u.name} · ${s.name} · ${floors} 层 → <b>${t.layers}</b> 档 · ${fmt(upArea)} m² → <b>${hit.area}</b> 档`;
+
+    const baseDays=ugDays+hit.d[zone];
+    const total=ugDays+upDays;
+    const zoneName=['Ⅰ类（湖南）','Ⅱ类','Ⅲ类'][zone];
+
+    html+=`<div class="result-block"><h3>查表结果</h3>`;
+    html+=kv('地区类别',zoneName);
+    html+=kv('地下工程',`${ugInfo} → ${ugDays} 天`);
+    html+=kv('地上工程',`${upInfo} → ${hit.d[zone]} 天`);
+    if(ratio!==1 && s.id==='prefabricated') html+=kv('装配率系数',`×${ratio}`);
+    if(decor!==1) html+=kv('装修标准系数',`×${decor}`);
+    if(composite) html+=kv('钢-混组合系数','×1.10');
+    html+=kv('定额工期（未调整）',`${baseDays} 天`);
+    html+=`</div>`;
+
+    html+=`<div class="total"><div class="cap">调整后定额总工期</div><div class="big">${Math.ceil(total)} 天</div><div class="cap">地下 ${ugDays} 天 + 地上 ${upDays.toFixed(1)} 天（含系数调整）</div></div>`;
+
+    if(floors>parseNum(s.tables[s.tables.length-1].layers)) warnings.push('地上层数超出本表最高档（40层以下），超出部分按定额总说明"超出本定额范围另行计算"处理。');
+    if(ug==='has' && parseInt(document.getElementById('bLevel').value)>=5) warnings.push('地下室 5 层为定额最高档，超过 5 层需另行测算。');
+
+    html+=`<div class="result-block"><h3>压缩工期分档（GB50500-2013 / 湘建价〔2020〕56号）</h3>`;
+    html+=`<table><tr><th>压缩幅度</th><th class="n">对应工期</th><th class="n">人工机械系数</th><th>规则</th></tr>`;
+    html+=`<tr><td>≤5%</td><td class="n">${Math.ceil(total*0.95)}–${Math.ceil(total)} 天</td><td class="n">—</td><td>不计赶工措施增加费</td></tr>`;
+    html+=`<tr><td>5%~10%</td><td class="n">${Math.ceil(total*0.9)}–${Math.ceil(total*0.95)} 天</td><td class="n">1.05</td><td>合同约定计费标准</td></tr>`;
+    html+=`<tr><td>10%~15%</td><td class="n">${Math.ceil(total*0.85)}–${Math.ceil(total*0.9)} 天</td><td class="n">1.10</td><td>合同约定计费标准</td></tr>`;
+    html+=`<tr><td>15%~20%</td><td class="n">${Math.ceil(total*0.8)}–${Math.ceil(total*0.85)} 天</td><td class="n">1.15</td><td>合同约定计费标准</td></tr>`;
+    html+=`<tr><td>&gt;20%</td><td class="n">&lt; ${Math.ceil(total*0.8)} 天</td><td class="n">专家论证</td><td>须论证施工方案可行性，承担质量安全责任</td></tr>`;
+    html+=`</table>`;
+    html+=`<p class="tip">不触发专家论证的最短工期：<b>${Math.ceil(total*0.8)} 天</b>（定额工期 ×80%）。</p></div>`;
+
+    const plan=parseFloat(document.getElementById('planDays').value);
+    if(!isNaN(plan) && plan>0){
+      const cut=(total-plan)/total*100;
+      html+=`<div class="result-block"><h3>计划工期校验</h3>`;
+      html+=kv('计划工期',`${plan} 天`);
+      html+=kv('压缩比例',`${cut.toFixed(2)}%`);
+      if(cut<=0) html+=`<div class="alert a-ok">计划工期未压缩，无需计取赶工措施增加费。</div>`;
+      else if(cut<=5) html+=`<div class="alert a-ok"><span class="tag t-ok">合规</span> 压缩≤5%，按湘建价〔2020〕56号不计赶工措施增加费。</div>`;
+      else if(cut<=10) html+=`<div class="alert a-warn"><span class="tag t-warn">需计费</span> 压缩 5%~10%，人工费、机械费乘系数 1.05。</div>`;
+      else if(cut<=15) html+=`<div class="alert a-warn"><span class="tag t-warn">需计费</span> 压缩 10%~15%，人工费、机械费乘系数 1.10。</div>`;
+      else if(cut<=20) html+=`<div class="alert a-warn"><span class="tag t-warn">需计费</span> 压缩 15%~20%，人工费、机械费乘系数 1.15。</div>`;
+      else html+=`<div class="alert a-danger"><span class="tag t-danger">超20%</span> 违反 GB50500-2013 第9.11.1条"压缩不得超过定额工期20%"的规定；按湘建价〔2020〕56号须组织专家论证并承担质量安全责任。招标文件存在被认定"任意压缩合理工期"的风险。</div>`;
+      html+=`</div>`;
+    }
+
+    if(warnings.length) html+=warnings.map(w=>`<div class="alert a-warn">⚠️ ${w}</div>`).join('');
+    out.innerHTML=html;
+  }
+  document.getElementById('calcBtn').addEventListener('click',calc);
+  calc();
+})();
+</script>
+</body>
+</html>
